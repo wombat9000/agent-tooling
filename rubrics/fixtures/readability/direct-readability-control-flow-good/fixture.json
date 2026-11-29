@@ -1,0 +1,8 @@
+{
+  "id": "direct-readability-control-flow-good",
+  "description": "Batch worker processes each chunk in a single linear per-item dispatch returning an explicit Outcome enum and counts outcomes functionally without repeated re-filtering, mutable outer counters, labeled loop escapes, or synthetic callback wrappers",
+  "rubric": "readability",
+  "expect": {
+    "direct_readability": "pass"
+  }
+}
