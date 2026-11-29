@@ -1,0 +1,8 @@
+{
+  "id": "direct-readability-batched-async-good",
+  "description": "Staged batch cache lookup with bounded-concurrency fetch and batch commit plus an async run orchestrator using a cohesive execution context with abort signals and progress callback",
+  "rubric": "readability",
+  "expect": {
+    "direct_readability": "pass"
+  }
+}
