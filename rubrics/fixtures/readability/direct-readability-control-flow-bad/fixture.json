@@ -1,0 +1,8 @@
+{
+  "id": "direct-readability-control-flow-bad",
+  "description": "Batch worker scatters one delivery lifecycle across repeated collection re-filtering passes, outer mutable counters with non-local labeled loop escapes, a bespoke failure-count struct, and a synthetic private parameter-bag wrapper with an embedded callback",
+  "rubric": "readability",
+  "expect": {
+    "direct_readability": "fail"
+  }
+}
