@@ -1,0 +1,8 @@
+{
+  "id": "speculative-complexity-per-endpoint-plumbing-good",
+  "description": "Shared app-wide Jackson config with a plain validated data class DTO alongside a genuine raw-body HMAC webhook signature verifier",
+  "rubric": "integration-readiness",
+  "expect": {
+    "no_accidental_or_speculative_complexity": "pass"
+  }
+}

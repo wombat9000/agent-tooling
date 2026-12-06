@@ -1,0 +1,8 @@
+{
+  "id": "speculative-complexity-per-endpoint-plumbing-bad",
+  "description": "Bespoke per-DTO JsonMapper clone, custom String ValueDeserializer, and per-DTO RequestBodyAdviceAdapter byte buffer for a single-field request DTO",
+  "rubric": "integration-readiness",
+  "expect": {
+    "no_accidental_or_speculative_complexity": "fail"
+  }
+}
