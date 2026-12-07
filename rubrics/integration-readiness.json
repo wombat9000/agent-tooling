@@ -16,8 +16,19 @@
       "scope": "file",
       "instructions": "Does each backend capability go through a small, typed API client or thin server-side BFF transport/pass-through proxy boundary without leaking raw unparsed HTTP responses to feature callers for ad-hoc JSON casting or tacking speculative, unbacked, or demo-only optional fields onto live types?",
       "criteria": {
-        "pass": "Each backend capability communicates through a focused, typed API client, a thin server-side HTTP JSON transport + route boundary (such as typed JSON helpers called by thin BFF routes that parse JSON and map upstream errors consistently), OR a thin server-side BFF HTTP pass-through proxy/forwarder that forwards upstream HTTP response status, safe response headers (such as `Content-Type`, `Content-Disposition`, or `Cache-Control`), and body/stream verbatim back to the client/browser without parsing or casting. Live/existing domain types contain only fields backed by real contracts (legitimate nullable/optional runtime fields on real contracts are fine) so swapping in a real backend endpoint later only touches that capability's client boundary. Passes when no API clients, backend contracts, or domain/API types are present in the supplied files.",
-        "fail": "Live or Phase 1 API/domain types are polluted with speculative optional fields for unbacked/future features, placeholder interfaces for unbuilt modules, or synthetic demo markers (such as `isDemo?`); OR a browser/feature/capability API client returns raw unparsed HTTP/`fetch` `Response` objects straight to callers (leaving declared response DTOs unused, bypassing client error handling, or forcing callers to run ad-hoc `response.json()` casts); OR feature code couples directly to stub-specific shapes/URLs. Do NOT flag thin server-side BFF HTTP pass-through proxies/forwarders that forward upstream response status, headers, and body verbatim back to the browser without parsing or casting. Well-written rationale comments, docblocks, or ADRs explaining why placeholder fields or leaky raw-response API clients exist do not turn a fail into a pass."
+        "pass": "Backend capabilities use a focused typed API client or thin server-side BFF boundary, and live domain/API types contain only fields backed by real contracts.",
+        "fail_when": [
+          "Live/Phase 1 API or domain types add speculative optional fields for unbacked/future features, placeholder interfaces for unbuilt modules, or synthetic demo markers (e.g. `isDemo?`).",
+          "A browser, feature, or capability API client returns raw unparsed HTTP/`fetch` `Response` objects to callers (leaving DTOs unused, bypassing error handling, or forcing ad-hoc `response.json()` casts).",
+          "Feature code couples directly to stub-specific shapes or URLs."
+        ],
+        "exempt": [
+          "Thin server-side BFF HTTP JSON transport/route boundaries parsing JSON into backed types with consistent upstream error mapping.",
+          "Thin server-side BFF HTTP pass-through proxies forwarding upstream status, safe headers (`Content-Type`, `Content-Disposition`, `Cache-Control`), and body/stream verbatim without parsing or casting.",
+          "Legitimate nullable or optional runtime fields on real backed contracts.",
+          "Files without API clients, backend contracts, or domain/API types."
+        ],
+        "ignore_rationalizations": true
       }
     },
     "consistent_feature_flag_isolation": {
@@ -52,8 +63,19 @@
       "scope": "file",
       "instructions": "Does the implementation match current user needs directly without overengineered rule engines/DSLs for small fixed behaviors, speculative hidden columns/validators for unbuilt features, bespoke per-type/per-endpoint framework, serialization, or transport plumbing for simple request/response DTOs, or trivial pass-through wrappers?",
       "criteria": {
-        "pass": "The code uses direct, straightforward typed implementations proportional to current requirements—small fixed filter sets stay simple typed functions without rule engines or untyped string-key DSLs, table columns/validators/types serve active backed behavior, simple request/response DTOs rely on standard framework defaults, idiomatic annotations/validation, or shared app-wide config rather than per-DTO mapper clones or custom transport wrappers, and modules own real responsibilities without trivial pass-through layers. Do NOT fail: (a) shared app-wide framework, serialization, or transport configuration applied across the service; (b) genuine non-standard wire/protocol needs where default binding cannot work (such as webhook HMAC verification needing raw request bytes, streaming/multipart binary uploads, or custom vendor CSV/NDJSON codecs); or (c) standard concise DTOs with idiomatic validation. Passes when code is concise and proportional without speculative or accidental machinery.",
-        "fail": "The code builds overengineered mini-engines or untyped string-key filter/rule DSLs for a handful of static options (such as 3–5 fixed status filters); OR defines speculative hidden table columns or bloated request validators for unbuilt/unbacked features; OR builds bespoke per-type or per-endpoint framework, serialization, or transport plumbing for simple request/response DTOs—such as cloning/rebuilding a JsonMapper/ObjectMapper with custom flags and a custom ValueDeserializer for a simple DTO, or adding per-DTO ControllerAdvice/middleware byte-buffering RequestBodyAdviceAdapter wrappers solely to enforce generic concerns like strict scalar parsing or body size limits instead of standard framework defaults, annotations, or shared app-wide config; OR adds trivial pass-through wrapper files/functions that merely forward or shuffle data without owning real behavior. Do NOT fail shared app-wide framework configuration applied across the service, genuine non-standard wire/protocol needs where default binding cannot work (such as raw-body HMAC webhook verification, streaming/multipart binary uploads, or custom vendor CSV/NDJSON codecs), or standard concise DTOs with idiomatic validation. Well-written rationale comments, docblocks, or ADRs explaining why speculative complexity, bespoke per-DTO plumbing, or pass-through layers exist do not turn a fail into a pass."
+        "pass": "Direct, proportional typed implementations for current requirements—simple typed functions for fixed behaviors, backed columns/validators, standard framework defaults/shared config for simple DTOs, and modules with real responsibilities.",
+        "fail_when": [
+          "Overengineered mini-engines or untyped string-key filter/rule DSLs for a handful of static options (e.g. 3–5 fixed status filters).",
+          "Speculative hidden table columns or bloated request validators for unbuilt/unbacked features.",
+          "Bespoke per-type or per-endpoint framework, serialization, or transport plumbing for simple DTOs—e.g. cloning/rebuilding a `JsonMapper`/`ObjectMapper` with custom flags and a `ValueDeserializer`, or per-DTO `ControllerAdvice`/middleware byte-buffering `RequestBodyAdviceAdapter` wrappers for generic strict scalar parsing or body size limits.",
+          "Trivial pass-through wrapper files/functions that only forward or shuffle data without owning behavior."
+        ],
+        "exempt": [
+          "Shared app-wide framework, serialization, or transport configuration applied across the service.",
+          "Genuine non-standard wire/protocol needs where default binding cannot work (e.g. raw-body HMAC webhook verification, streaming/multipart binary uploads, custom vendor CSV/NDJSON codecs).",
+          "Standard concise DTOs using idiomatic framework annotations or validation."
+        ],
+        "ignore_rationalizations": true
       }
     }
   }

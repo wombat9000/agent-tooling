@@ -7,8 +7,17 @@
       "scope": "file",
       "instructions": "Is the supplied production code written directly and readably with straightforward control flow, domain names, and explicit domain relationships?",
       "criteria": {
-        "pass": "Names reflect the problem domain, control flow is straightforward top to bottom so a reader can trace a single item's or request's lifecycle directly (such as a single linear per-item dispatch returning explicit outcome values), and domain relationships or state transitions are stated explicitly (such as with exhaustive branch/switch statements or direct mappings) rather than via clever enum-order/index arithmetic or cryptic encodings. Staged batch I/O or bounded-concurrency pipelines (such as batch cache lookup, filtering cache misses, and chunked concurrent fetch with a local batch-write counter or early skip on a rejected item) and cohesive async run/execution contexts (grouping cancellation signals, shared watchers/resources, or a progress/event callback) read clearly top to bottom and pass. Any regular expression used is justified and descriptively named.",
-        "fail": "Any of the following defects fails this check even when other aspects (such as naming) are clean: genuinely convoluted, inside-out control flow where tracing one item's outcome forces readers to hop across redundant re-filtering passes over the same batch into separate outcome buckets, outer or nested mutable outcome accumulators paired with non-local or labeled loop escapes, bespoke counter structs, or synthetic single-use parameter-bag wrappers with embedded per-item lookup callbacks; deriving domain relationships from clever calculations (such as enum ordinal/position or index/modular arithmetic); using opaque generic or single-letter names for domain concepts; or embedding cryptic unnamed regexes where explicit checks are clearer. Do NOT fail clean staged batch cache-lookup/bounded-concurrency I/O pipelines or cohesive async execution/run contexts that group cancellation signals, shared resources, or a progress/event callback."
+        "pass": "Domain-aligned names, straightforward top-to-bottom per-item/request control flow (e.g. linear dispatch returning explicit outcomes), explicit state mappings/switches, and justified named regexes.",
+        "fail_when": [
+          "Inside-out control flow scattering one item's lifecycle across repeated batch re-filtering into separate outcome buckets, outer/nested mutable accumulators with non-local/labeled loop escapes, bespoke counter structs, or synthetic single-use parameter-bag wrappers with embedded per-item lookup callbacks.",
+          "Deriving domain relationships from clever calculations (e.g. enum ordinal/position or index/modular arithmetic).",
+          "Opaque generic or single-letter names for domain concepts.",
+          "Cryptic unnamed regular expressions where explicit checks or named patterns are clearer."
+        ],
+        "exempt": [
+          "Clean top-to-bottom staged batch I/O or bounded-concurrency pipelines (e.g. batch cache lookup, miss filter, chunked concurrent fetch with a local batch-write counter or early skip on rejected items).",
+          "Cohesive async run/execution contexts grouping cancellation signals, shared watchers/resources, or a progress/event callback."
+        ]
       }
     },
     "named_domain_expressions": {

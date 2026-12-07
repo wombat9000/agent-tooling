@@ -2,6 +2,7 @@
 /** Score a saved review through OpenRouter. Node.js 22.18+; no external packages. */
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+import { compileCriteria } from '../../../skills/judge-code/scripts/rubrics/criteria.mts';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { grade, type ExpectedReview } from './grade_review.mts';
@@ -254,17 +255,10 @@ function parseQuestions(rawQuestions: unknown, rulesPrefix: string): Record<stri
     if (!/^[a-z][a-z0-9_]*$/.test(id)) throw new Error(`Invalid question ID: ${id}`);
     const question = object(value, id);
     if (question.type !== 'choice') throw new Error(`${id} must use type choice`);
-    const criteria = object(question.criteria, `${id}.criteria`);
-    if (Object.keys(criteria).sort().join(',') !== 'fail,pass') {
-      throw new Error(`${id} must define exactly pass and fail criteria`);
-    }
     return [id, {
       type: 'choice' as const,
       instructions: rulesPrefix + nonempty(question.instructions, `${id}.instructions`),
-      criteria: {
-        pass: nonempty(criteria.pass, `${id}.pass`),
-        fail: nonempty(criteria.fail, `${id}.fail`),
-      },
+      criteria: compileCriteria(question.criteria, id),
     }];
   }));
 }

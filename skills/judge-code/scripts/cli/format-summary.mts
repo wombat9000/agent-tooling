@@ -99,6 +99,10 @@ function findRuleGroup(id: string, groups: Record<string, string[]> | undefined)
   return undefined;
 }
 
+function indentMultiline(text: string, continuationIndent: string): string {
+  return text.replaceAll('\n', `\n${continuationIndent}`);
+}
+
 export function formatRuleCriteria(
   sorted: readonly RuleStat[],
   result: JudgeResult,
@@ -122,8 +126,8 @@ export function formatRuleCriteria(
     if (typeof threshold === 'number') meta.push(`>=${formatThreshold(threshold)}`);
     const header = meta.length > 0 ? `  ${rule.id} (${meta.join(', ')})` : `  ${rule.id}`;
     lines.push(header);
-    lines.push(`    pass: ${question.criteria.pass}`);
-    lines.push(`    fail: ${question.criteria.fail}`);
+    lines.push(`    pass: ${indentMultiline(question.criteria.pass, '      ')}`);
+    lines.push(`    fail: ${indentMultiline(question.criteria.fail, '      ')}`);
   }
   return lines.length > 0 ? ['Rule criteria:', ...lines] : [];
 }
@@ -151,8 +155,8 @@ function formatVerboseRubric(rubric: BundledRubricSummary): string {
     const question = rubric.questions[id];
     lines.push(`  ${id} [${rubric.scopes[id]}, >=${formatThreshold(probabilityToScore(rubric.thresholds[id]))}]`);
     lines.push(`    instructions: ${question.instructions}`);
-    lines.push(`    pass: ${question.criteria.pass}`);
-    lines.push(`    fail: ${question.criteria.fail}`);
+    lines.push(`    pass: ${indentMultiline(question.criteria.pass, '      ')}`);
+    lines.push(`    fail: ${indentMultiline(question.criteria.fail, '      ')}`);
   }
   return lines.join('\n');
 }
@@ -178,8 +182,8 @@ export function formatRuleExplanations(rules: RuleDefinition[]): string {
       `  scope: ${rule.scope}`,
       `  threshold: >=${formatThreshold(probabilityToScore(rule.threshold))}`,
       `  instructions: ${rule.instructions}`,
-      `  pass: ${rule.criteria.pass}`,
-      `  fail: ${rule.criteria.fail}`,
+      `  pass: ${indentMultiline(rule.criteria.pass, '    ')}`,
+      `  fail: ${indentMultiline(rule.criteria.fail, '    ')}`,
     ].join('\n');
   }).join('\n\n');
 }
