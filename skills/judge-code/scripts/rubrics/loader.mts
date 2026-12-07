@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseApplicability } from './applicability.mts';
+import { compileCriteria } from './criteria.mts';
 import {
   CONVENTIONS_CHECK_ID,
   PASS_THRESHOLD,
@@ -51,18 +52,12 @@ function parseQuestionEntry(
   if (question.type !== 'choice') throw new Error(`${checkId} must use type choice`);
   const scope = parseQuestionScope(question.scope, checkId, target);
   const threshold = parsePassThreshold(question.pass_threshold, checkId);
-  const criteria = object(question.criteria, `${checkId}.criteria`);
-  if (Object.keys(criteria).sort().join(',') !== 'fail,pass') {
-    throw new Error(`${checkId} must define exactly pass and fail criteria`);
-  }
+  const compiledCriteria = compileCriteria(question.criteria, checkId);
   return {
     question: {
       type: 'choice',
       instructions: nonempty(question.instructions, `${checkId}.instructions`),
-      criteria: {
-        pass: nonempty(criteria.pass, `${checkId}.pass`),
-        fail: nonempty(criteria.fail, `${checkId}.fail`),
-      },
+      criteria: compiledCriteria,
     },
     scope,
     threshold,

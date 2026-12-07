@@ -20,6 +20,8 @@ import {
   routeTestRubrics,
 } from '../scripts/rubrics/classifier.mts';
 import { candidateModulePaths, findAncestorPlaywrightConfig } from '../scripts/rubrics/playwright-detect.mts';
+import { ANTI_RATIONALIZATION_NOTE, compileCriteria } from '../scripts/rubrics/criteria.mts';
+import { parseRubricJson } from '../scripts/rubrics/loader.mts';
 import { resolveRubrics } from '../scripts/rubrics/resolver.mts';
 
 test('isTestOrSupportPath classifies universal test and support paths as true and production paths as false', () => {
@@ -570,4 +572,77 @@ test('parseCliTestKind accepts valid test_kind values and rejects unknown catego
 
   assert.equal(parsed.primary, 'e2e_browser');
   assert.throws(() => parseCliTestKind({ test_kind: 'unknown', reason: 'bad' }), /invalid test_kind/);
+});
+
+test('compileCriteria compiles structured criteria into sectioned Markdown bullets and validates malformed inputs', (t) => {
+  assert.deepEqual(
+    compileCriteria({ pass: 'Clean.', fail: 'Dirty.' }, 'plain_check'),
+    { pass: 'Clean.', fail: 'Dirty.' },
+  );
+
+  const compiled = compileCriteria({
+    pass: 'Direct implementation.',
+    fail_when: ['Uses rule engine DSL.', 'Adds pass-through wrapper.'],
+    exempt: ['App-wide config.', 'Webhook HMAC verifier.'],
+    ignore_rationalizations: true,
+  }, 'structured_check');
+
+  assert.equal(
+    compiled.pass,
+    'Direct implementation.\n\nExempt (passes):\n- App-wide config.\n- Webhook HMAC verifier.',
+  );
+  assert.equal(
+    compiled.fail,
+    'Fail if any apply:\n- Uses rule engine DSL.\n- Adds pass-through wrapper.\n\n'
+      + 'Do not fail for:\n- App-wide config.\n- Webhook HMAC verifier.\n\n'
+      + ANTI_RATIONALIZATION_NOTE,
+  );
+
+  const withoutExempt = compileCriteria({
+    pass: 'Simple.',
+    fail_when: ['Complex.'],
+  }, 'minimal_structured');
+  assert.equal(withoutExempt.pass, 'Simple.');
+  assert.equal(withoutExempt.fail, 'Fail if any apply:\n- Complex.');
+
+  assert.throws(
+    () => compileCriteria({ pass: 'A', fail: 'B', fail_when: ['C'] }, 'mixed'),
+    /cannot combine plain "fail"/,
+  );
+  assert.throws(
+    () => compileCriteria({ pass: 'A', fail_when: [] }, 'empty_fail_when'),
+    /at least one item/,
+  );
+  assert.throws(
+    () => compileCriteria({ pass: 'A', fail_when: ['B'], extra: true }, 'unknown_field'),
+    /Unknown field "extra"/,
+  );
+  assert.throws(
+    () => compileCriteria({ pass: 'A', fail_when: ['B'], ignore_rationalizations: 'yes' }, 'bad_bool'),
+    /must be a boolean/,
+  );
+
+  // parseRubricJson loads local rubrics with structured criteria identically
+  const dir = mkdtempSync(join(tmpdir(), 'structured-rubric-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const rubricPath = join(dir, 'custom.json');
+  writeFileSync(rubricPath, JSON.stringify({
+    rubric: 'custom-v1',
+    target: 'production_code',
+    questions: {
+      sample_check: {
+        type: 'choice',
+        scope: 'file',
+        instructions: 'Is it clean?',
+        criteria: {
+          pass: 'Direct.',
+          fail_when: ['Convoluted.'],
+          exempt: ['Standard config.'],
+        },
+      },
+    },
+  }));
+  const parsed = parseRubricJson(rubricPath, 'custom', 'production_code');
+  assert.equal(parsed.questions.sample_check.criteria.pass, 'Direct.\n\nExempt (passes):\n- Standard config.');
+  assert.equal(parsed.questions.sample_check.criteria.fail, 'Fail if any apply:\n- Convoluted.\n\nDo not fail for:\n- Standard config.');
 });

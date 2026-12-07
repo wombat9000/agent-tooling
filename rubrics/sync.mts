@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync }
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { compileRubricDocument } from '../skills/judge-code/scripts/rubrics/criteria.mts';
 
 export const AUTHORITATIVE_RUBRICS_DIR = fileURLToPath(new URL('.', import.meta.url));
 export const SKILL_RUBRICS_DIR = fileURLToPath(new URL('../skills/judge-code/rubrics', import.meta.url));
@@ -87,7 +88,13 @@ export function listShippedRubricFiles(sourceDir: string = AUTHORITATIVE_RUBRICS
   return shipped;
 }
 
-/** Compare exact shipped file set and SHA-256 digests between sourceDir and targetDir. */
+function expectedSyncedBuffer(sourceDir: string, file: string): Buffer {
+  const rawText = readFileSync(join(sourceDir, file), 'utf8');
+  const { compiledText } = compileRubricDocument(rawText, file);
+  return Buffer.from(compiledText, 'utf8');
+}
+
+/** Compare exact shipped file set and SHA-256 digests between compiled sourceDir rubrics and targetDir. */
 export function checkRubricSync(
   sourceDir: string = AUTHORITATIVE_RUBRICS_DIR,
   targetDir: string = SKILL_RUBRICS_DIR,
@@ -104,7 +111,7 @@ export function checkRubricSync(
       missing.push(file);
       continue;
     }
-    const sourceHash = sha256File(join(sourceDir, file));
+    const sourceHash = sha256Buffer(expectedSyncedBuffer(sourceDir, file));
     const targetHash = sha256File(join(targetDir, file));
     if (sourceHash !== targetHash) {
       mismatched.push({ file, sourceHash, targetHash });
@@ -150,7 +157,7 @@ export function syncRubrics(
   const copied: string[] = [];
   const unchanged: string[] = [];
   for (const file of expectedFiles) {
-    const srcContent = readFileSync(join(sourceDir, file));
+    const srcContent = expectedSyncedBuffer(sourceDir, file);
     const dstPath = join(targetDir, file);
     const dstExists = Boolean(statSync(dstPath, { throwIfNoEntry: false })?.isFile());
     if (!dstExists || sha256Buffer(srcContent) !== sha256File(dstPath)) {

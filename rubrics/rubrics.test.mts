@@ -139,6 +139,60 @@ test('syncRubrics mirrors shipped rubrics, removes stale files, and checkRubricS
   assert.deepEqual(second.unchanged, ['prod.json', 'struct.json', 'testing-core.json']);
 });
 
+test('syncRubrics compiles structured criteria into plain pass/fail Markdown bullets and checkRubricSync verifies compiled parity', (t) => {
+  const root = makeTempDir(t, 'rubric-sync-structured-');
+  const sourceDir = join(root, 'rubrics');
+  const targetDir = join(root, 'skill-rubrics');
+  mkdirSync(sourceDir, { recursive: true });
+  mkdirSync(targetDir, { recursive: true });
+
+  const structuredSource = {
+    rubric: 'demo-v1',
+    target: 'production_code',
+    questions: {
+      plain_rule: {
+        type: 'choice',
+        scope: 'file',
+        instructions: 'Plain?',
+        criteria: { pass: 'Passes.', fail: 'Fails.' },
+      },
+      structured_rule: {
+        type: 'choice',
+        scope: 'file',
+        instructions: 'Structured?',
+        criteria: {
+          pass: 'Direct.',
+          fail_when: ['Overengineered.', 'Pass-through wrapper.'],
+          exempt: ['App-wide config.'],
+          ignore_rationalizations: true,
+        },
+      },
+    },
+  };
+  writeFileSync(join(sourceDir, 'demo.json'), `${JSON.stringify(structuredSource, null, 2)}\n`);
+
+  const synced = syncRubrics(sourceDir, targetDir);
+  assert.deepEqual(synced.copied, ['demo.json']);
+
+  const compiled = JSON.parse(readFileSync(join(targetDir, 'demo.json'), 'utf8')) as {
+    questions: Record<string, { criteria: Record<string, unknown> }>;
+  };
+  assert.deepEqual(Object.keys(compiled.questions.structured_rule.criteria).sort(), ['fail', 'pass']);
+  assert.match(String(compiled.questions.structured_rule.criteria.pass), /Exempt \(passes\):\n- App-wide config\./);
+  assert.match(String(compiled.questions.structured_rule.criteria.fail), /Fail if any apply:\n- Overengineered\./);
+  assert.match(String(compiled.questions.structured_rule.criteria.fail), /Do not fail for:\n- App-wide config\./);
+  assert.match(String(compiled.questions.structured_rule.criteria.fail), /Note: Rationale comments/);
+  assert.deepEqual(compiled.questions.plain_rule.criteria, { pass: 'Passes.', fail: 'Fails.' });
+
+  assert.equal(checkRubricSync(sourceDir, targetDir).inSync, true);
+
+  // Tampering with the compiled target triggers drift detection.
+  writeFileSync(join(targetDir, 'demo.json'), readFileSync(join(sourceDir, 'demo.json')));
+  const drifted = checkRubricSync(sourceDir, targetDir);
+  assert.equal(drifted.inSync, false);
+  assert.deepEqual(drifted.mismatched.map((m) => m.file), ['demo.json']);
+});
+
 test('all 65 criteria across all 15 authoritative rubrics have full paired pass and fail fixture coverage under rubrics/fixtures/', () => {
   const allRubricFiles = readdirSync(AUTHORITATIVE_RUBRICS_DIR)
     .filter((f) => f.endsWith('.json'))

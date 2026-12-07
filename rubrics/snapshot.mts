@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseApplicability } from '../skills/judge-code/scripts/rubrics/applicability.mts';
+import { compileCriteria } from '../skills/judge-code/scripts/rubrics/criteria.mts';
 import { parsePassThreshold } from '../skills/judge-code/scripts/rubrics/loader.mts';
 import {
   PASS_THRESHOLD,
@@ -513,9 +514,18 @@ export function loadRubricCatalog(
         ? parsePassThreshold(q.pass_threshold, checkId)
         : PASS_THRESHOLD;
       const passThreshold = probabilityToScore(rawPassThreshold);
-      const criteria = q.criteria && typeof q.criteria === 'object' && !Array.isArray(q.criteria)
-        ? (q.criteria as Record<string, unknown>)
-        : {};
+      let compiledCriteria = { pass: '', fail: '' };
+      if (q.criteria && typeof q.criteria === 'object' && !Array.isArray(q.criteria)) {
+        try {
+          compiledCriteria = compileCriteria(q.criteria, checkId);
+        } catch {
+          const criteria = q.criteria as Record<string, unknown>;
+          compiledCriteria = {
+            pass: typeof criteria.pass === 'string' ? criteria.pass : '',
+            fail: typeof criteria.fail === 'string' ? criteria.fail : '',
+          };
+        }
+      }
       const info: CatalogCheckInfo = {
         id: checkId,
         rubric_slug: slug,
@@ -524,10 +534,7 @@ export function loadRubricCatalog(
         scope,
         pass_threshold: passThreshold,
         instructions: typeof q.instructions === 'string' ? q.instructions : '',
-        criteria: {
-          pass: typeof criteria.pass === 'string' ? criteria.pass : '',
-          fail: typeof criteria.fail === 'string' ? criteria.fail : '',
-        },
+        criteria: compiledCriteria,
       };
       checks.push(info);
       if (!(checkId in checksById)) {
