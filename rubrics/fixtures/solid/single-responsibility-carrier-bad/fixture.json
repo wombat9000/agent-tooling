@@ -1,0 +1,8 @@
+{
+  "id": "single-responsibility-carrier-bad",
+  "description": "Carrier client also sets retail shipping charges using membership discounts, caps and free shipping thresholds",
+  "rubric": "solid",
+  "expect": {
+    "single_responsibility": "fail"
+  }
+}

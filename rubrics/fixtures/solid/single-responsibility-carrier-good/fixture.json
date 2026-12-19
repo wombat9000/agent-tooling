@@ -1,0 +1,8 @@
+{
+  "id": "single-responsibility-carrier-good",
+  "description": "Carrier client maps one provider request, validates its response and extracts rate and tracing data",
+  "rubric": "solid",
+  "expect": {
+    "single_responsibility": "pass"
+  }
+}

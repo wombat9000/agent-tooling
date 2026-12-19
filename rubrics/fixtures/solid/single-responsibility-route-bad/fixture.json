@@ -1,0 +1,8 @@
+{
+  "id": "single-responsibility-route-bad",
+  "description": "The same HTTP handler also decides refund eligibility and amounts from fare and departure rules",
+  "rubric": "solid",
+  "expect": {
+    "single_responsibility": "fail"
+  }
+}

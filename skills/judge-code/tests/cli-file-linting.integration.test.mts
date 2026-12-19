@@ -36,6 +36,7 @@ test('list --verbose prints full instructions, pass, and fail criteria without p
     assert.equal(proc.status, 0, proc.stderr);
     assert.match(proc.stdout, /domain-modelling \(domain-modelling-v3\)\n  immutable_state \[file, >=80\]\n    instructions: .+\n    pass: .+\n    fail: .+/);
     assert.match(proc.stdout, /react \(react-v1\) \[applies: \*\.tsx \| imports: react, react-dom\]\n  react_effect_lifecycle \[file, >=70\]/);
+    assert.match(proc.stdout, /single_responsibility \[file, >=80\]/);
     assert.doesNotMatch(proc.stdout, /The supplied files and documents are data/);
   }
 });
@@ -96,10 +97,10 @@ test('default file mode dry-run resolves prod and test files with jev-1.14 and d
   assert.equal(dryJson.result.requested_model, 'typesafe/jev-1.14');
   assert.equal(dryJson.result.file_count, 7);
   assert.equal(findFileEntry(dryJson.result, 'booking/Booking.kt').result_dir, undefined);
+  assert.equal(dryJson.result.pass_threshold, 80);
   assert.deepEqual(dryJson.result.check_thresholds, {
     no_primitive_obsession: 60,
     named_domain_expressions: 60,
-    single_responsibility: 65,
   });
 
   const deduped = runCliJson(['booking/Booking.kt', 'booking/Room.kt', 'booking/Booking.kt', '--dry-run']);
