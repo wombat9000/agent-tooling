@@ -5,11 +5,22 @@
     "single_responsibility": {
       "type": "choice",
       "scope": "file",
-      "pass_threshold": 0.65,
       "instructions": "Does each class, service, and primary unit in the supplied production code own one cohesive responsibility rather than mixing genuinely unrelated architectural or domain concerns?",
       "criteria": {
-        "pass": "Each class, service, or primary unit owns one cohesive role without mixing unrelated domain policies or architectural layers. Private helpers, constants, or supporting types serving that same role pass. Cohesive single-role units also pass: a UI component combining markup, styling, local interaction state, and private sub-components for one view; a focused outbound adapter handling request execution, parsing, telemetry, and error mapping for one external provider; a thin HTTP route handler delegating to services; a storage schema with its record helpers; or a small types/ports file declaring a feature's contracts.",
-        "fail": "A class, service, function, or module bundles genuinely unrelated domain concerns or architectural layers so changing one concern requires editing unrelated behavior in the same unit—for example combining business/pricing calculation with report or HTML/CSV formatting, notification delivery, and persistence/retention mechanics, embedding business rules or raw data-fetching inside a UI view, or packing multiple independent workflows or domains into one god-class or monolith."
+        "pass": "Each class, function, service or module owns one cohesive role. Judge the behavior it implements. A workflow can coordinate distinct steps by delegating them to focused collaborators.",
+        "fail_when": [
+          "A unit implements business policy such as pricing or eligibility alongside report formatting, notification delivery, storage or retention mechanics.",
+          "A view embeds business rules, raw data fetching or persistence.",
+          "A route or provider adapter sets business policy, such as deciding eligibility or calculating customer prices.",
+          "A unit combines independent workflows, domains or architectural concerns, even if they share data, serve one feature or live in separate private helpers."
+        ],
+        "exempt": [
+          "One view with markup, styles, local interaction state, private components and callbacks that delegate actions.",
+          "A client for one external provider that checks request applicability, sends requests, retries, parses and validates replies, maps results and errors, and records provider usage or cost. Customer pricing remains a separate policy.",
+          "A thin HTTP handler or CLI entry point that validates inputs, delegates work and maps results to responses or exit codes.",
+          "A storage schema with record helpers, or a feature's types and port declarations.",
+          "Types, constants, parsing and helpers supporting one calculation or operation, such as aggregating usage with a rate table."
+        ]
       }
     },
     "open_closed": {

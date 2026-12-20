@@ -1,0 +1,8 @@
+{
+  "id": "single-responsibility-route-good",
+  "description": "HTTP handler validates the booking ID, delegates the refund quote and maps the result to HTTP",
+  "rubric": "solid",
+  "expect": {
+    "single_responsibility": "pass"
+  }
+}
