@@ -7,9 +7,12 @@
   "scripts": {
     "eval": "node evals/code-change/cli.mts",
     "rubrics:dashboard": "node rubrics/dashboard.mts",
+    "rubrics:health-map": "node rubrics/health-map.mts",
+    "rubrics:health-map-check": "node rubrics/health-map-browser-check.mts",
+    "rubrics:health-map-compare": "node rubrics/health-map-compare.mts",
     "rubrics:scan": "node rubrics/scan.mts",
     "sync:rubrics": "node rubrics/sync.mts",
-    "test": "node --test rubrics/rubrics.test.mts rubrics/dashboard.test.mts skills/judge-code/tests/*.test.mts skills/repo-setup/tests/check-directory-size.test.mjs evals/code-change/lib/selfcheck.mts evals/code-change/lib/judge_review.test.mts evals/code-change/lib/judge_code.test.mts evals/code-change/lib/run_reports.test.mts evals/code-change/lib/html_report.test.mts evals/code-change/lib/scorecard.test.mts evals/code-change/cli.test.mts",
+    "test": "node --test rubrics/rubrics.test.mts rubrics/dashboard.test.mts rubrics/health-map.test.mts rubrics/health-map-compare.test.mts skills/judge-code/tests/*.test.mts skills/repo-setup/tests/check-directory-size.test.mjs evals/code-change/lib/selfcheck.mts evals/code-change/lib/judge_review.test.mts evals/code-change/lib/judge_code.test.mts evals/code-change/lib/run_reports.test.mts evals/code-change/lib/html_report.test.mts evals/code-change/lib/scorecard.test.mts evals/code-change/cli.test.mts",
     "test:rubrics": "node rubrics/test-rubrics.mts"
   }
 }
