@@ -17,6 +17,8 @@ Reusable agent skills live under `skills/`. Each skill has an entry-point docume
 
 ## Evaluations
 
+[Amp delegation evals](<evals/amp-delegation/README.md>) compare Codex with and without skill discovery on nine tasks. The suite simulates Amp and Orca inside network-isolated Harbor containers. Run `pnpm eval:amp smoke` for the reference and empty-agent checks or `pnpm eval:amp paired` for the live Codex comparison.
+
 [evals/code-change](<evals/code-change/README.md>) measures whether the `code-change` skill makes agents' reviews and implementations better and more consistent. The tasks depend on no harness and run with [Harbor](https://github.com/harbor-framework/harbor).
 
 See the checked-in [eval scorecard](<evals/SCORECARD.md>) for current skill coverage, baseline-vs-skill scores, and content-hash freshness across all tasks. Run `pnpm eval scorecard --open` to open the interactive offline HTML dashboard (`eval-results/scorecard.html`), `pnpm eval scorecard build` to regenerate `evals/SCORECARD.md` and the HTML dashboard, or `pnpm eval scorecard record <judge-dir...>` to record new judge runs.
