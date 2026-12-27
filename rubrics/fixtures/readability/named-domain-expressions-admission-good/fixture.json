@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-admission-good",
+  "description": "Names the two independent ways to qualify for advance entry",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "pass"
+  }
+}

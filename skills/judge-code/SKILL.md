@@ -92,11 +92,13 @@ Rule criteria:
 Scores are on a `0-100` quality scale where clean code typically scores `90-99/100`:
 
 - **`error`**: `score < 60` (a serious flaw — `50/100` is nowhere near passing, not a coin flip).
-- **`warning`**: `60` up to the criterion's pass bar (default `80`; rules with a `60` pass bar such as `no_primitive_obsession` and `named_domain_expressions` have no warning band—below `60` is `error`, `60+` passes).
+- **`warning`**: `60` up to the criterion's pass bar (default `80`). For example, `named_domain_expressions` warns at 65 and passes at 80. Warnings alone allow exit 0 by default. Rules with a `60` pass bar such as `no_primitive_obsession` have no warning band.
 - **Pass**: at or above the criterion's pass bar (default `80`).
 - **Exit `0`**: 0 errors (and warnings within `--max-warnings`, if set, and `--fail-on-warning` not triggered).
 - **Exit `1`**: 1+ errors found (or `--fail-on-warning` / `--max-warnings` exceeded).
 - **Exit `2`**: scoring, transport, backend, CLI argument, or input error (e.g. API HTTP error, errored file, invalid flags, or oversize input).
+
+For `named_domain_expressions`, look for a specific policy a name would reveal, such as a special rate or the shared eligibility of several states. A comment can explain why the policy exists. Give the policy itself a name in code when the surrounding names leave it implicit. Routine guards, ordinary unit conversions and already named predicates need no extra layer.
 
 ### Inputs, limits, and backends
 

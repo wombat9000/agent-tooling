@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-freight-bad",
+  "description": "Leaves two carrier pricing quantities implicit despite explaining the policy",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "fail"
+  }
+}

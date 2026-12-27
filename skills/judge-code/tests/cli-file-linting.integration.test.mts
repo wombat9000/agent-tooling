@@ -51,6 +51,7 @@ test('explain prints full definitions for bundled, conventions, and local custom
 
   const multi = runCli(['explain', 'named_domain_expressions', 'no_junk_drawer_directories', 'follows_repo_conventions', 'react_effect_lifecycle']);
   assert.equal(multi.status, 0, multi.stderr);
+  assert.match(multi.stdout, /named_domain_expressions\n  rubric: readability \(readability-v2\)\n  scope: file\n  threshold: >=80/);
   assert.match(multi.stdout, /follows_repo_conventions\n  rubric: conventions \(repo-conventions\)/);
   assert.match(multi.stdout, /  applies: \*\.tsx \| imports: react, react-dom/);
 
@@ -100,7 +101,6 @@ test('default file mode dry-run resolves prod and test files with jev-1.14 and d
   assert.equal(dryJson.result.pass_threshold, 80);
   assert.deepEqual(dryJson.result.check_thresholds, {
     no_primitive_obsession: 60,
-    named_domain_expressions: 60,
   });
 
   const deduped = runCliJson(['booking/Booking.kt', 'booking/Room.kt', 'booking/Booking.kt', '--dry-run']);

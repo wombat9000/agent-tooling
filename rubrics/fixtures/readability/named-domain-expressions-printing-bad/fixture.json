@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-printing-bad",
+  "description": "Uses an unnamed derived capacity for double-sided printing",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "fail"
+  }
+}

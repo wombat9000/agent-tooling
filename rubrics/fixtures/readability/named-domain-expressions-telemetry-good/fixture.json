@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-telemetry-good",
+  "description": "Allows routine timestamp conversion, transparent shape guards and a named sampling predicate",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "pass"
+  }
+}
