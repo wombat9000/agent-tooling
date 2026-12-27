@@ -3,6 +3,7 @@
   "description": "Borderline declarative component constructor wiring a principal account, admin binding, mapped credentials with lightweight lifecycle hooks, and mapped scoped read bindings",
   "rubric": "fowler-smells",
   "expect": {
-    "no_long_functions": "pass"
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
   }
 }

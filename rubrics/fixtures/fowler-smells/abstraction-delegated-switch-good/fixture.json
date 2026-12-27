@@ -1,0 +1,9 @@
+{
+  "id": "abstraction-delegated-switch-good",
+  "description": "A command switch returns direct projections or delegates to a named operation. The helpers each handle one command.",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
+  }
+}

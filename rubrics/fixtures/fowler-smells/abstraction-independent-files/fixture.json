@@ -1,0 +1,9 @@
+{
+  "id": "abstraction-independent-files",
+  "description": "An event module has a long scoring function and a separate relay function embedding frame decoding.",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "fail",
+    "single_level_of_abstraction": "fail"
+  }
+}

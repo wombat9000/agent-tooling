@@ -3,6 +3,7 @@
   "description": "Before-refactoring short constructor mixing high-level license decoding and field initialization with inline armor regex, base64 canonical check, and raw TLV byte-offset slicing",
   "rubric": "fowler-smells",
   "expect": {
-    "no_long_functions": "fail"
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "fail"
   }
 }
