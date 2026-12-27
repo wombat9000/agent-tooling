@@ -1,0 +1,8 @@
+{
+  "id": "long-function-slap-binary-envelope-after-good",
+  "description": "After-refactoring constructor operating at one uniform domain level while delegating armor parsing, canonical base64 checks, and TLV byte-offset verification to focused helpers",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass"
+  }
+}
