@@ -1,0 +1,9 @@
+{
+  "id": "abstraction-request-guard-good",
+  "description": "A route checks a media type and a short query guard, parses a declarative schema and delegates the actual search.",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
+  }
+}

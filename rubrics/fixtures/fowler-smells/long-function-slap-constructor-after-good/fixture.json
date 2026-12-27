@@ -3,6 +3,7 @@
   "description": "After-refactoring constructor operating at one uniform high level while delegating validation, hook wiring, and token issuance to focused private helpers",
   "rubric": "fowler-smells",
   "expect": {
-    "no_long_functions": "pass"
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
   }
 }

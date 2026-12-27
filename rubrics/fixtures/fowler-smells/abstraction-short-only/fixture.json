@@ -1,0 +1,9 @@
+{
+  "id": "abstraction-short-only",
+  "description": "A relay operation implements binary timing frame decoding inline between domain calls.",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "fail"
+  }
+}

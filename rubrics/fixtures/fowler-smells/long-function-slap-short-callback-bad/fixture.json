@@ -3,6 +3,7 @@
   "description": "Short (~28-line) event handler callback mixing high-level collaborator orchestration with inline binary framing, byte-offset slicing, and checksum loop",
   "rubric": "fowler-smells",
   "expect": {
-    "no_long_functions": "fail"
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "fail"
   }
 }

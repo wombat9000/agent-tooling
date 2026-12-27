@@ -3,6 +3,7 @@
   "description": "An order planner dispatches on line kind and implements kit and bulk acceptance and picking policies inline.",
   "rubric": "fowler-smells",
   "expect": {
-    "no_long_functions": "fail"
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "fail"
   }
 }

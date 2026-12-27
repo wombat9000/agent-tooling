@@ -17,7 +17,7 @@ test('list subcommand and --list-rubrics print bundled rubrics and reject extra 
     const proc = runCli(args);
     assert.equal(proc.status, 0, proc.stderr);
     assert.match(proc.stdout, /api-design \(api-design-v3\): no_rigid_enums_for_editorial_labels \[file\], cohesive_resource_boundaries \[module\]/);
-    assert.match(proc.stdout, /fowler-smells \(fowler-smells-v1\): no_duplicated_code \[module\], no_long_functions \[file\].*no_primitive_obsession \[file, >=60\]/);
+    assert.match(proc.stdout, /fowler-smells \(fowler-smells-v1\): no_duplicated_code \[module\], no_long_functions \[file\], single_level_of_abstraction \[file\].*no_primitive_obsession \[file, >=60\]/);
     assert.match(proc.stdout, /playwright \(playwright-v1\) \[test\] \[applies: imports: @playwright\/test, playwright\]:/);
     assert.match(proc.stdout, /react \(react-v1\) \[applies: \*\.tsx \| imports: react, react-dom\]: react_effect_lifecycle \[file, >=70\]/);
     assert.match(proc.stdout, /testing-unit \(testing-unit-v1\) \[test\]: unit_single_behavior_aaa \[file\], disciplined_test_doubles \[file\]/);
@@ -89,7 +89,7 @@ test('default file mode dry-run resolves prod and test files with jev-1.14 and d
 
   const dryText = runCli(['booking', '--dry-run']);
   assert.equal(dryText.status, 0, dryText.stderr);
-  assert.match(dryText.stdout, /DRY RUN \(file\): 7 files, 27 checks \[openrouter: typesafe\/jev-1\.14\]/);
+  assert.match(dryText.stdout, /DRY RUN \(file\): 7 files, 28 checks \[openrouter: typesafe\/jev-1\.14\]/);
   assert.match(dryText.stdout, /booking\/BookingTest\.kt \[test:auto\]/);
   assert.doesNotMatch(dryText.stdout, /Artifacts:/);
 

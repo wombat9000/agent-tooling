@@ -193,7 +193,7 @@ test('syncRubrics compiles structured criteria into plain pass/fail Markdown bul
   assert.deepEqual(drifted.mismatched.map((m) => m.file), ['demo.json']);
 });
 
-test('all 65 criteria across all 15 authoritative rubrics have full paired pass and fail fixture coverage under rubrics/fixtures/', () => {
+test('all 66 criteria across all 15 authoritative rubrics have full paired pass and fail fixture coverage under rubrics/fixtures/', () => {
   const allRubricFiles = readdirSync(AUTHORITATIVE_RUBRICS_DIR)
     .filter((f) => f.endsWith('.json'))
     .sort();
@@ -213,13 +213,13 @@ test('all 65 criteria across all 15 authoritative rubrics have full paired pass 
     criteriaByTarget[target].push(...Object.keys(parsed.questions));
   }
 
-  assert.equal(criteriaByTarget.production_code.length, 39, 'Expected 39 production_code criteria');
+  assert.equal(criteriaByTarget.production_code.length, 40, 'Expected 40 production_code criteria');
   assert.equal(criteriaByTarget.project_structure.length, 7, 'Expected 7 project_structure criteria');
   assert.equal(criteriaByTarget.test_code.length, 19, 'Expected 19 test_code criteria');
   assert.equal(
     criteriaByTarget.production_code.length + criteriaByTarget.project_structure.length + criteriaByTarget.test_code.length,
-    65,
-    'Expected 65 total authoritative criteria',
+    66,
+    'Expected 66 total authoritative criteria',
   );
 
   const fixtures = loadFixtures();
@@ -357,9 +357,9 @@ test('loadFixtures enforces real-file fixture.json + files/ layout and rejects i
   assert.throws(() => loadFixtures(badRootDir), /must be a single safe directory name/);
 });
 
-test('pnpm test:rubrics --dry-run validates all 166 checked-in fixtures, rubrics, CLI filters, and 58-criterion criteria_matrix offline', () => {
+test('pnpm test:rubrics --dry-run validates all checked-in fixtures, rubrics, CLI filters, and 59-criterion criteria_matrix offline', () => {
   const fixtures = loadFixtures();
-  assert.ok(fixtures.length >= 166, `Expected at least 166 fixtures across all 65 criteria, found ${fixtures.length}`);
+  assert.ok(fixtures.length >= 213, `Expected at least 213 fixtures across all 66 criteria, found ${fixtures.length}`);
 
   const env = { ...process.env };
   delete env.OPENROUTER_API_KEY;
@@ -378,7 +378,7 @@ test('pnpm test:rubrics --dry-run validates all 166 checked-in fixtures, rubrics
   assert.equal(report.models.module, DEFAULT_DECISION_MODEL);
   assert.equal(report.fixtures_total, fixtures.length);
   assert.equal(report.fixtures_passed, fixtures.length);
-  assert.equal(report.criteria_matrix.length, 58, 'Expected 39 production_code + 19 test_code dual-mode criteria');
+  assert.equal(report.criteria_matrix.length, 59, 'Expected 40 production_code + 19 test_code dual-mode criteria');
 
   // Verify --rule works for both production_code and test_code rules offline.
   const filtered = spawnSync(

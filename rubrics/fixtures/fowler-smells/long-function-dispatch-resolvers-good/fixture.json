@@ -3,6 +3,7 @@
   "description": "The same order planner collects results from focused kit and bulk resolvers.",
   "rubric": "fowler-smells",
   "expect": {
-    "no_long_functions": "pass"
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
   }
 }
