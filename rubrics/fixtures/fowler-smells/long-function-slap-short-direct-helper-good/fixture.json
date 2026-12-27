@@ -1,0 +1,9 @@
+{
+  "id": "long-function-slap-short-direct-helper-good",
+  "description": "Anti-over-extraction control with concise single-purpose direct helpers (retry-after parser and pagination normalizer) that should not require trivial wrappers",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
+  }
+}

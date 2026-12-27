@@ -1,0 +1,9 @@
+{
+  "id": "abstraction-separate-decoder-good",
+  "description": "A small display dispatcher delegates its only nontrivial case. A separate bounded parser owns binary frame mechanics.",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
+  }
+}

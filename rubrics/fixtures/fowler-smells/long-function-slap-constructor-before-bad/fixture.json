@@ -1,0 +1,9 @@
+{
+  "id": "long-function-slap-constructor-before-bad",
+  "description": "Before-refactoring constructor mixing inline regex validation, client checks, frozen scope assembly, async serialization hook merging, and WeakSet capability closure minting",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "fail"
+  }
+}

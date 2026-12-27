@@ -1,0 +1,9 @@
+{
+  "id": "abstraction-bounded-stream-good",
+  "description": "A single-purpose stream reader enforces a byte budget, decodes UTF-8 and releases its reader on every path.",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "long-function-dispatch-tagged-parser-good",
+  "description": "A single-pass cell parser dispatches by type tag and applies only local syntax checks and direct conversions.",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "pass",
+    "single_level_of_abstraction": "pass"
+  }
+}

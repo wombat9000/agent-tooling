@@ -3,6 +3,7 @@
   "description": "Monolithic Kotlin transfer procedure embedding raw parsing, compliance checks, FX math, fee tiers, ledger updates, audit formatting, and notifications inline",
   "rubric": "fowler-smells",
   "expect": {
-    "no_long_functions": "fail"
+    "no_long_functions": "fail",
+    "single_level_of_abstraction": "pass"
   }
 }
