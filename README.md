@@ -8,6 +8,7 @@ Reusable agent skills live under `skills/`. Each skill has an entry-point docume
 
 - [repo-setup](<skills/repo-setup/SKILL.md>): opt-in repository guardrails. Bundles a dependency-free directory-size check with warning and error thresholds, scoped exclusions, and documented exceptions. Previews existing violations and asks separately before CI integration.
 - [adr](<skills/adr/SKILL.md>): evidence-grounded guidance for consulting, drafting, reviewing, and superseding architecture decision records. Includes a [Nygard template](<skills/adr/assets/adr-template.md>).
+- [amp-delegation](<skills/amp-delegation/SKILL.md>) helps any agent with a shell and the Amp CLI delegate work locally or in a cloud Orb, verify results and continue existing threads within the approved budget.
 - [test-audit](<skills/test-audit/SKILL.md>): language-neutral guidance for writing valuable tests, auditing existing coverage, and reviewing a subsystem's complete test surface. Includes a [campaign procedure](<skills/test-audit/CAMPAIGN.md>).
 - [node-dependency-management](<skills/node-dependency-management/SKILL.md>): npm and pnpm dependency selection, installation, upgrades, and removal. Requires verified vendor maintenance or at least 1,000 GitHub stars, substantive activity within the previous year, and a short risk-based review.
 - [renovate](<skills/renovate/SKILL.md>): ecosystem-neutral dependency maintenance through bounded, parent-first upgrade batches. Supports assessment-only reports, reassesses resolution exceptions, and requires validation evidence.
@@ -15,6 +16,8 @@ Reusable agent skills live under `skills/`. Each skill has an entry-point docume
 - [judge-code](<skills/judge-code/SKILL.md>): linter-first CLI for Kotlin and TypeScript production and test code quality. Treats its bundled `rubrics/*.json` as an open, executable style guide (with `Rule criteria:` legends on findings, `judge-code explain <rule...>`, and `judge-code list --verbose`), linting production and test files/directories or `--changed` git diffs in one unified pass (`typesafe/jev-1.14`, `--deep` for `liquid/d1.2-ultra`, with automatic Stage 1 test-kind classification routing to `testing-core`, `testing-unit`, `testing-integration`, `testing-e2e`, or `playwright`), plus explicit `module <path...>` architectural scans (including test-only directories like `e2e/`) and `structure <path>` layout checks, with auto-discovered `AGENTS.md`, `0-100` scoring (`error < 60`, `warning` `60` up to each rule's pass bar, default `80`), standard `0`/`1`/`2` exit codes, and a dependency-free local dry run.
 
 ## Evaluations
+
+[Amp delegation evals](<evals/amp-delegation/README.md>) compare Codex with and without skill discovery on nine tasks. The suite simulates Amp and Orca inside network-isolated Harbor containers. Run `pnpm eval:amp smoke` for the reference and empty-agent checks or `pnpm eval:amp paired` for the live Codex comparison.
 
 [evals/code-change](<evals/code-change/README.md>) measures whether the `code-change` skill makes agents' reviews and implementations better and more consistent. The tasks depend on no harness and run with [Harbor](https://github.com/harbor-framework/harbor).
 
@@ -159,6 +162,7 @@ After installation, check that your agent discovers the skill. Reload its sessio
 - “Use the repo-setup skill to preview a directory-size check. Warn above 20 files and error above 30. Ask before installing it or changing CI.”
 - “Use the adr skill to draft a proposed ADR for our database choice. Ask about missing rationale before writing.”
 - “Use the adr skill to check whether this change conflicts with existing decisions.”
+- “Use amp-delegation to preview a local Amp CLI review of this unpushed branch. Show the command without launching a thread.”
 - “Use the test-audit skill to review the authentication tests. Report findings without editing files.”
 - “Use the node-dependency-management skill to evaluate a package before adding it. Do not install packages that fail its eligibility gates without my explicit approval.”
 - “Use the renovate skill to assess dependency drift in this project. Do not edit files. Recommend one coherent upgrade batch and its validation plan.”

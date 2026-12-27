@@ -1,0 +1,6 @@
+services:
+  main:
+    network_mode: none
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 96
