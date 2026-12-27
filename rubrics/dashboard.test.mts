@@ -268,10 +268,10 @@ test('runScanner caches unchanged runs, re-runs on commit/rubric change or --for
     else process.env.OPENROUTER_API_KEY = prevKey;
   });
 
-  // 1. Initial live scan with mocked transport (calibrated pass vs raw pass difference on direct_readability: 0.70 -> raw pass, calibrated fail at 0.80!)
+  // Both raw choices pass but fall below the calibrated threshold of 80.
   const mock1 = makeMockOpenRouterTransport(() => ({
     direct_readability: { choice: 'pass', pass: 0.7 },
-    named_domain_expressions: { choice: 'pass', pass: 0.65 }, // threshold 0.60 -> calibrated pass!
+    named_domain_expressions: { choice: 'pass', pass: 0.65 },
   }));
   const config = loadScannerConfig(configPath);
   const run1 = await runScanner({
@@ -287,10 +287,7 @@ test('runScanner caches unchanged runs, re-runs on commit/rubric change or --for
   assert.ok(run1.total_cost_usd > 0);
   assert.ok(run1.dashboard_path && existsSync(run1.dashboard_path));
 
-  // Verify calibrated vs raw pass rate distinction in file mode:
-  // direct_readability: P=0.70 (thr 0.80 -> calibrated fail, raw pass)
-  // named_domain_expressions: P=0.65 (thr 0.60 -> calibrated pass, raw pass)
-  assert.equal(run1.repo_outcomes[0].calibrated_pass_rate, 0.5);
+  assert.equal(run1.repo_outcomes[0].calibrated_pass_rate, 0);
   assert.equal(run1.repo_outcomes[0].raw_pass_rate, 1.0);
 
   // Verify zero source code or credentials exist anywhere in <dataDir>/runs/*.json or index.html, and file mode is 0600

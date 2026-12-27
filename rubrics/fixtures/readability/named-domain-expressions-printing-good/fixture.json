@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-printing-good",
+  "description": "Names the reduced sheet capacity for double-sided printing",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "pass"
+  }
+}

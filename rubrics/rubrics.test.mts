@@ -433,7 +433,7 @@ test('pnpm test:rubrics --dry-run validates all 166 checked-in fixtures, rubrics
   const namedExprCheck = claudeReport.fixtures
     .flatMap((f) => f.checks)
     .find((c) => c.check_id === 'named_domain_expressions');
-  assert.equal(namedExprCheck?.pass_threshold, 60);
+  assert.equal(namedExprCheck?.pass_threshold, 80);
   const directReadCheck = claudeReport.fixtures
     .flatMap((f) => f.checks)
     .find((c) => c.check_id === 'direct_readability');

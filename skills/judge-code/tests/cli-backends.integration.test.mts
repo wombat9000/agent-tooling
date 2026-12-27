@@ -125,7 +125,7 @@ fs.writeFileSync(args[outIdx + 1], JSON.stringify({
   const codexProc = runCli(['module', 'booking', '--rubric', 'readability', '--backend', 'codex'], { extraEnv: env });
   assert.equal(codexProc.status, 0, codexProc.stderr);
   assert.match(codexProc.stdout, /warning\s+direct_readability\s+\(score 72\/100, pass >= 80\)/);
-  assert.doesNotMatch(codexProc.stdout, /named_domain_expressions/);
+  assert.match(codexProc.stdout, /warning\s+named_domain_expressions\s+\(score 65\/100, pass >= 80\)/);
   assert.equal(runCli(['module', 'booking', '--rubric', 'readability', '--backend', 'codex', '--fail-on-warning'], { extraEnv: env }).status, 1);
   assert.equal(runCliJson(['booking', '--backend', 'codex', '--model', 'gpt-6.2-sol', '--dry-run']).result.requested_model, 'gpt-6.2-sol');
   assert.equal(runCli(['booking', '--backend', 'codex', '--deep', '--dry-run']).status, 2);

@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-dispatch-bad",
+  "description": "Leaves the business meaning of a group of delivery stages in prose",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "fail"
+  }
+}

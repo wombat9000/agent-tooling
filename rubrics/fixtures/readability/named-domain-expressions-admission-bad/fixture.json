@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-admission-bad",
+  "description": "Combines membership and accessibility exceptions in an inline eligibility test",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "fail"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-freight-good",
+  "description": "Names the dimensional weight divisor and minimum billable mass",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "pass"
+  }
+}

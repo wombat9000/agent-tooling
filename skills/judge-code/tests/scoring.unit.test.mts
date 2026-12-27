@@ -8,6 +8,7 @@ import { findingSeverity } from '../scripts/engine/scoring.mts';
 import { ERROR_SCORE_THRESHOLD, type JudgeResult } from '../scripts/engine/types.mts';
 import { EXIT_ERROR, EXIT_FINDINGS, EXIT_OK, exitCodeForResult } from '../scripts/judge-code.mts';
 import { parsePassThreshold } from '../scripts/rubrics/loader.mts';
+import { resolveRubrics } from '../scripts/rubrics/resolver.mts';
 import { PASS_THRESHOLD } from '../scripts/rubrics/types.mts';
 
 function makeDecisionAnswer(passProb: number) {
@@ -95,6 +96,41 @@ test('readAnswers maps probabilities across 60 and 80 severity cutoffs without e
   assert.equal(checks.rule_60_at_60.pass_threshold, 60);
 });
 
+test('bundled named_domain_expressions uses raw boundaries and only blocks warnings in strict mode', () => {
+  const id = 'named_domain_expressions';
+  const rubric = resolveRubrics({ mode: 'file', rules: [id], hasRequirements: false, hasConventions: false });
+  assert.equal(rubric.thresholds[id], 0.8);
+  for (const [probability, score, severity, normal, strict] of [
+    [0.5999, 59.9, 'error', 1, 1],
+    [0.6, 60, 'warning', 0, 1],
+    [0.65, 65, 'warning', 0, 1],
+    [0.7999, 79.9, 'warning', 0, 1],
+    [0.8, 80, undefined, 0, 0],
+    [0.801, 80.1, undefined, 0, 0],
+  ] as const) {
+    const raw = { model: 'mock', answers: { [id]: makeDecisionAnswer(probability) } };
+    const { checks } = readAnswers(raw, rubric.questions, rubric.thresholds);
+    assert.equal(checks[id].score, score);
+    assert.equal(checks[id].severity, severity);
+    assert.equal(checks[id].choice, severity ? 'fail' : 'pass');
+    const result: JudgeResult = {
+      status: 'scored',
+      backend: 'openrouter',
+      mode: 'file',
+      file_count: 1,
+      requested_model: 'mock',
+      returned_model: 'mock',
+      rubric: rubric.rubric,
+      rubric_groups: rubric.groups,
+      pass_threshold: 80,
+      quality: { pass_rate: severity ? 0 : 1, checks },
+    };
+    assert.equal(exitCodeForResult(result), normal);
+    assert.equal(exitCodeForResult(result, { failOnWarning: true }), strict);
+    assert.equal(exitCodeForResult(result, { maxWarnings: 0 }), strict);
+  }
+});
+
 test('findingSeverity classifies failing checks below 60 as error and 60+ as warning', () => {
   assert.equal(findingSeverity({ choice: 'fail', model_choice: 'pass', score: 50 }), 'error');
   assert.equal(findingSeverity({ choice: 'fail', model_choice: 'pass', score: 59 }), 'error');
@@ -112,8 +148,8 @@ test('formatScore prevents scores strictly below error or pass thresholds from r
 test('formatLinterOutput renders sub-threshold decimal scores without rounding them up to passing labels', () => {
   const result: JudgeResult = {
     ...makeWarningOnlyResult(),
-    rubric_groups: { readability: ['direct_readability', 'named_domain_expressions'] },
-    check_thresholds: { named_domain_expressions: 60 },
+    rubric_groups: { readability: ['direct_readability'], 'fowler-smells': ['no_primitive_obsession'] },
+    check_thresholds: { no_primitive_obsession: 60 },
     file_results: [
       {
         file: 'edge.ts',
@@ -123,7 +159,7 @@ test('formatLinterOutput renders sub-threshold decimal scores without rounding t
         pass_rate: 0,
         checks: {
           direct_readability: { choice: 'fail', severity: 'warning', model_choice: 'pass', score: 79.6 },
-          named_domain_expressions: {
+          no_primitive_obsession: {
             choice: 'fail',
             severity: 'error',
             model_choice: 'pass',
@@ -139,7 +175,7 @@ test('formatLinterOutput renders sub-threshold decimal scores without rounding t
 
   assert.match(
     formatted,
-    /edge\.ts\n\s+error\s+named_domain_expressions\s+\(score 59\.6\/100, pass >= 60\)\n\s+warning\s+direct_readability\s+\(score 79\.6\/100, pass >= 80\)/,
+    /edge\.ts\n\s+error\s+no_primitive_obsession\s+\(score 59\.6\/100, pass >= 60\)\n\s+warning\s+direct_readability\s+\(score 79\.6\/100, pass >= 80\)/,
   );
   assert.doesNotMatch(formatted, /score 60\/100, pass >= 60/);
   assert.doesNotMatch(formatted, /score 80\/100, pass >= 80/);

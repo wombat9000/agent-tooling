@@ -1,0 +1,8 @@
+{
+  "id": "named-domain-expressions-dispatch-good",
+  "description": "Names the custody boundary for returning units to stock",
+  "rubric": "readability",
+  "expect": {
+    "named_domain_expressions": "pass"
+  }
+}
