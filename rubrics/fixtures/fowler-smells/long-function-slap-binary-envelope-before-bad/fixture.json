@@ -1,0 +1,8 @@
+{
+  "id": "long-function-slap-binary-envelope-before-bad",
+  "description": "Before-refactoring short constructor mixing high-level license decoding and field initialization with inline armor regex, base64 canonical check, and raw TLV byte-offset slicing",
+  "rubric": "fowler-smells",
+  "expect": {
+    "no_long_functions": "fail"
+  }
+}
