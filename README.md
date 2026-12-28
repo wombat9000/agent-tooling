@@ -42,6 +42,28 @@ Track code-quality rubric scores across local repositories and `rubrics/fixtures
 - `pnpm rubrics:scan --config /path/to/private/config.json [--dry-run] [--force] [--repo <name>] [--modules | --skip-modules] [--module-root <dir>] [--skip-fixtures] [--no-dashboard]` — scans configured local repositories against authoritative `rubrics/*.json`, caches unchanged `(repo, commit, mode, sources, modules, exclude, ignore, rubric_hashes, model)` runs at $0 cost, stores score-only JSON snapshots (never source code) in `<dataDir>/runs/`, and rebuilds the offline dashboard.
 - `pnpm rubrics:dashboard --data /path/to/private/data [--out /path/to/index.html]` — regenerates the self-contained, single-file offline HTML dashboard (linter-style punch-list overview with `errors` vs. `warnings`, Feature / Module Architecture breakdown, inline SVG trend charts with rubric/judge change markers, worst-offending rules, hotspot files, cross-repo check heatmap, installed `judge-code` version check, and fixture health) directly from saved snapshots.
 
+### Health map (trial)
+
+`pnpm rubrics:health-map` turns existing `judge-code --json` output, or `rubrics:scan` snapshots, into one offline HTML page. It makes no model calls and needs no per-repository settings.
+
+```bash
+pnpm rubrics:health-map \
+  --repo /path/to/repo \
+  --scan /path/to/file-scan.json \
+  --scan /path/to/module-results \
+  --scan /path/to/structure-results \
+  --scan-commit <commit> --scan-date 2026-01-31 \
+  --out /path/to/private/health-map.html
+```
+
+The page has three separate sections: Files, Design (module scans) and Layout (structure scans). Each needs its own scan and says so when it has none. A bar hangs from the pass bar for every file, module or structure root with a criterion below its own bar; each block is one such criterion, as long as its score is below the bar. Both come from the output. Passing criteria draw nothing. Groups follow plain folders. A module or structure root the scan tried and did not score is a hatched stub, and folders nobody tried are named in a line of text: unknown, never clean. Files under 25 lines are left out. Findings that changed since the scan say so, compared with the files on disk or with `--against REV`.
+
+`judge-code` output records neither its commit nor its date, so pass them; snapshots carry both. A run that fails (a module over the size limit, say) leaves an empty file; its folder is taken from the file name or a manifest beside it when that settles it, and the page says so.
+
+`pnpm rubrics:health-map-compare --repo DIR --before REV --before-scan FILE --after REV --after-scan FILE --out FILE.html` draws what changed between two file scans: one bar per file, coloured by what improved, regressed or stayed. Small moves are drawn as unchanged, by an amount measured from files whose content did not change, or a standing constant when there are too few. Run both scans with the same model, rubrics and conventions.
+
+`CHROME_PATH=<chrome> pnpm rubrics:health-map-check PAGE.html ...` checks finished pages in headless Chrome: lengths, names, details, keyboard, touch and focus. It is separate from `pnpm test`.
+
 ### Optional feature / module architectural scanning
 
 `file` mode evaluates file-scoped checks and `structure` mode evaluates directory layout, leaving module-scoped architectural rubrics (`single_responsibility`, `boundary_separation`, `dependency_inversion`, `domain_invariants`, `no_duplicated_code`, `modular_organization`, etc.) unscored unless a repo opts into module scanning.

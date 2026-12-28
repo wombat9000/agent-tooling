@@ -1,0 +1,57 @@
+/** One fixed plain-language phrase per rule, so the pages never depends on judge notes. */
+const PHRASES: Record<string, string> = {
+  boundary_separation: 'Core logic mixed with transport or UI',
+  bounded_data_loading_and_server_queries: 'Loads everything, then filters or counts it locally',
+  clean_api_contract_boundary: 'API types polluted with unbacked fields',
+  clean_server_owned_contracts_and_opaque_ids: 'Repeats rules the server owns',
+  clear_concern_separation: 'Folders mix unrelated concerns',
+  cohesive_resource_boundaries: 'Unrelated fields bolted onto an API resource',
+  cohesive_subfeature_grouping: 'Files of one feature scattered, or many lumped together',
+  consistent_feature_flag_isolation: 'Feature flag checked inconsistently',
+  consistent_organization_depth: 'Similar things organised in different ways',
+  dependency_inversion: 'Depends on concrete details it should not know',
+  descriptive_file_roles: 'File names do not say what the file is for',
+  direct_readability: 'Hard to follow',
+  domain_invariants: 'Domain rules left to unchecked raw values',
+  follows_repo_conventions: 'Breaks the repository conventions',
+  immutable_state: 'Changes data in place',
+  interface_segregation: 'Interface forces unused methods on users',
+  liskov_substitution: 'A subtype breaks its parent contract',
+  minimal_standard_http_surface: 'Bloated or non-standard endpoint',
+  modular_organization: 'Does several jobs at once',
+  named_domain_expressions: 'Unnamed business rule',
+  no_accidental_or_speculative_complexity: 'More machinery than the job needs',
+  no_bundled_stub_or_demo_modules: 'Stub or demo modules bundled with production code',
+  no_comment_deodorant_or_dead_code: 'Dead code or comments covering unclear code',
+  no_duplicated_code: 'Copy-pasted logic',
+  no_feature_envy_or_data_class_anemia: "Reaches into another module's data",
+  no_junk_drawer_directories: 'Catch-all folders',
+  no_long_functions: 'Long function doing several steps',
+  no_long_parameter_lists_or_data_clumps: 'Long parameter list',
+  no_message_chains: 'Reaches through chains of objects',
+  no_parallel_shadow_directories: 'Parallel copies of the same folders',
+  no_primitive_obsession: 'Domain values as bare strings or numbers',
+  no_prod_fixture_or_demo_contamination: 'Demo or stub data in production code',
+  no_repeated_switches: 'Same branching repeated in several places',
+  no_rigid_enums_for_editorial_labels: 'Editable labels hard-coded as a fixed list',
+  no_shadow_screen_forks: 'Whole screens duplicated in parallel',
+  no_speculative_or_middle_man: 'Pass-through or speculative layer',
+  no_unnecessary_abstraction: 'Abstraction with no second use',
+  no_workaround_proxies_or_parity_tax: 'Workaround proxy or duplicated request work',
+  open_closed: 'Each new case means edits in several places',
+  react_cohesive_hooks: 'One hook doing unrelated things',
+  react_component_composition: 'One component running unrelated workflows',
+  react_component_interfaces: 'Conflicting component options',
+  react_effect_lifecycle: 'Effect is not cleaned up or goes stale',
+  react_state_authority: 'Two sources of truth for the same state',
+  react_workflow_state: 'Workflow steps tracked by loose flags',
+  single_canonical_representation: 'Same content sent in several forms',
+  single_responsibility: 'Mixes unrelated responsibilities',
+};
+
+export const KNOWN_RULES: readonly string[] = Object.keys(PHRASES);
+
+/** Unknown rules fall back to their own id, so a new rubric never blanks a problem out. */
+export function phraseFor(check: string): string {
+  return Object.hasOwn(PHRASES, check) ? PHRASES[check] : `Fails rule: ${check.replaceAll('_', ' ')}`;
+}
